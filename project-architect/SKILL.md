@@ -1,12 +1,19 @@
 ---
 name: project-architect
 description: >
-  Atua como arquiteto na fase inicial de novos projetos. Descobre somente o
-  contexto necessário para decisões arquiteturais, propõe uma arquitetura
-  proporcional, define fronteiras e requisitos não funcionais, avalia
-  tecnologias, registra decisões e prepara um handoff arquitetural para o
-  prd-writer. Não substitui prd-writer, spec-writer, implement-feature,
-  the-judge ou harness-eval.
+  Atua como arquiteto tanto na fase inicial de projetos novos quanto em
+  iniciativas arquiteturais relevantes dentro de projetos legados
+  (modernização, novo subsistema, migração, quebra de monólito, revisão de
+  uma decisão estrutural existente). Descobre somente o contexto necessário
+  para decisões arquiteturais — inclusive analisando código e infraestrutura
+  já existentes quando houver — propõe uma arquitetura proporcional, define
+  fronteiras e requisitos não funcionais, avalia tecnologias, registra
+  decisões (ADRs) e prepara um handoff arquitetural para o prd-writer. Não
+  substitui prd-writer, spec-writer, implement-feature, the-judge ou
+  harness-eval. Não deve ser usada para toda feature pequena de um sistema já
+  estável — nesse caso o fluxo normal é prd-writer → spec-writer, e o
+  spec-writer escala de volta pra cá apenas se a decisão técnica mudar
+  materialmente a arquitetura aprovada.
 ---
 
 # Project Architect
@@ -27,6 +34,23 @@ O Architect faz **architecture framing**, não o design técnico completo. Ele
 resolve decisões que podem mudar materialmente a arquitetura e deixa a
 definição detalhada do produto para o `prd-writer` e o desenho técnico para o
 `spec-writer`.
+
+## Uso em sistemas novos vs. sistemas legados
+
+O Architect não é exclusivo de projetos greenfield. Use este critério para decidir se ele entra no fluxo:
+
+**Invocar o Architect:**
+- início de um projeto novo (fluxo padrão: Architect → prd-writer → spec-writer);
+- iniciativa arquitetural relevante dentro de um sistema legado: modernização, introdução de um novo subsistema, migração de plataforma/banco, quebra de monólito, revisão de uma decisão estrutural existente;
+- escalada vinda do `spec-writer` (Protocolo de escalonamento, abaixo) quando uma decisão técnica muda materialmente a arquitetura já aprovada.
+
+**Não invocar o Architect (pular direto para `prd-writer` → `spec-writer`):**
+- feature pontual em um sistema já estável, cuja arquitetura não muda;
+- ajuste, correção ou extensão que se encaixa nas fronteiras e padrões já existentes no código.
+
+Rodar o Architect para toda feature pequena de um sistema maduro viola o princípio de **arquitetura proporcional** (abaixo) — o custo do processo passaria a exceder o valor da decisão.
+
+Quando invocado sobre um sistema legado, a Etapa 1 (Discovery arquitetural) já inclui analisar código e infraestrutura existentes antes de propor qualquer direção — não repita decisões já implícitas no que já está em produção sem motivo.
 
 ## Fronteira de responsabilidade
 

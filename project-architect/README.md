@@ -11,6 +11,15 @@ O Project Architect faz **architecture framing** e responde:
 Ele não fecha o design técnico antes do `spec-writer` e não substitui a
 descoberta profunda de produto feita pelo `prd-writer`.
 
+## Novo projeto ou sistema legado?
+
+Não é exclusivo de greenfield. Invoque para: início de projeto novo, ou
+iniciativa arquitetural relevante em sistema legado (modernização, novo
+subsistema, migração, quebra de monólito). Pule direto para
+`prd-writer` → `spec-writer` quando for só uma feature pontual em sistema já
+estável — o `spec-writer` escala de volta pra cá se a decisão mudar a
+arquitetura materialmente.
+
 ## Pipeline
 
 ```text
