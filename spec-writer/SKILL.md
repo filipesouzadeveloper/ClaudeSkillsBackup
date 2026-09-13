@@ -72,9 +72,11 @@ Explore the codebase before writing the spec (before the interview in single-fea
 
 **1.4: Empty codebase handling**
 
-If the codebase is empty or only has scaffolding (e.g., only `package.json` with defaults, no `src/` implementation yet), skip Layer 1/Layer 2 discovery and instead plan to ask transversal stack questions inline during Step 2 (these questions will only be asked once — on the first feature. Subsequent features will find the answers in the codebase).
+If the codebase is empty or only has scaffolding (e.g., only `package.json` with defaults, no `src/` implementation yet), skip Layer 1/Layer 2 discovery and instead plan to ask transversal stack questions inline during Step 2.
 
-**Batch Mode note:** In Batch Mode there is no Step 2 interview. Apply the "Empty codebase bootstrap" row of the Auto-Accept Policy: fall back to industry best practices for the detected stack (or for the scaffolding that exists, if any), and document every bootstrap choice explicitly under the spec's Assumptions/Decisions section.
+**Check for an architectural handoff first.** Before asking anything or falling back to defaults, look for `docs/architecture.md` (and `docs/adr/`) from the `project-architect` skill. If found, extract every stack/technology decision it already made (framework, database, auth approach, hosting/topology, etc.) and treat them as **Approved Decisions** — pre-fill the transversal stack questions in Step 2 with these answers instead of asking, and never override them with an "industry best practice" default. Only ask or infer for stack details the architecture handoff left open. These questions will only be asked once — on the first feature. Subsequent features will find the answers in the codebase.
+
+**Batch Mode note:** In Batch Mode there is no Step 2 interview. Apply the "Empty codebase bootstrap" row of the Auto-Accept Policy: use `docs/architecture.md` decisions where present, and fall back to industry best practices only for the detected stack (or for the scaffolding that exists, if any) where the architecture handoff is silent. Document every bootstrap choice explicitly under the spec's Assumptions/Decisions section, noting whether it came from the architecture handoff or from a best-practice default.
 
 **1.5: Read the PRD feature data**
 
@@ -127,7 +129,7 @@ Focus the interview on decisions the PRD and codebase **do not** already answer:
 
 **Partial PRD specifications:** When the PRD mentions a capability but omits a specific detail (e.g., "chunked upload" without chunk size), ask for the missing detail rather than assuming a default.
 
-**Empty codebase bootstrap:** If Step 1.4 flagged empty codebase, ask transversal stack questions inline during this step (framework, ORM, auth, API style, validation, testing, error handling, folder structure). Once the first feature is implemented, the codebase becomes the reference for subsequent features.
+**Empty codebase bootstrap:** If Step 1.4 flagged empty codebase, ask transversal stack questions inline during this step (framework, ORM, auth, API style, validation, testing, error handling, folder structure) — but skip any question already answered by `docs/architecture.md` per Step 1.4; present those as confirmed decisions, not questions. Once the first feature is implemented, the codebase becomes the reference for subsequent features.
 
 ### Step 2.5: Architectural Escalation Check
 
@@ -354,7 +356,7 @@ Each sub-agent skips the interactive interview (Step 2) and applies these defaul
 | Feature requires new technology not present in the codebase | Auto-confirm; document the new dependency in the spec's decisions/assumptions |
 | Multiple conflicting patterns in the codebase | Pick the most frequent (or most recent when tied); document the choice |
 | Ambiguous feature reference | Cannot occur — orchestrator asks the user to disambiguate in B.1 before dispatch |
-| Empty codebase bootstrap (Step 1.4) | Fall back to industry best practices for the detected stack; document assumptions explicitly |
+| Empty codebase bootstrap (Step 1.4) | Use `docs/architecture.md` decisions where present; fall back to industry best practices for the detected stack only where the architecture handoff is silent; document assumptions explicitly, noting the source (architecture handoff vs. best-practice default) |
 | Partial PRD specifications (Step 2 — capability mentioned but a technical detail omitted, e.g., "chunked upload" without chunk size) | Apply an industry-standard default for the missing detail; document it as an explicit assumption in the spec. Do NOT block. |
 | Description too vague (feature definition leaves many decisions open) | Apply best-practice defaults for each open decision and document them as explicit assumptions in the spec; never silently infer |
 | No codebase patterns found (codebase non-empty but Pattern Discovery returned nothing) | Fall back to industry best practices for the detected stack; document as an explicit assumption |
