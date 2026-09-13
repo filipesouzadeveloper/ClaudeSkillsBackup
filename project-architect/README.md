@@ -27,6 +27,18 @@ do estado atual e dívida técnica, e salva em `docs/legacy-discovery.md`. Só
 depois disso a Etapa 1 (Discovery arquitetural) parte para a decisão. Em
 projeto novo, essa etapa é pulada.
 
+Em sistema novo a pergunta é "qual a melhor arquitetura?". Em sistema legado é
+"qual a melhor arquitetura **dentro das restrições do que já existe**?" —
+por isso, em legado, a skill também registra:
+
+- **Legacy Constraints** (Etapa 1) — o que não pode mudar agora, quebrar,
+  parar ou migrar de uma vez;
+- **Estratégia de Migração** (Etapa 5) — como sair do estado atual até a
+  direção escolhida (incremental, strangler fig, branch by abstraction,
+  parallel run, data migration, compatibility layer — só os padrões
+  relevantes para o caso) e o risk containment de cada passo (blast radius,
+  rollback, backward compatibility, observability, feature flags).
+
 ## Pipeline
 
 ```text

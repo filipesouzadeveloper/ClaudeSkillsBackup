@@ -157,10 +157,11 @@ A skill possui as seguintes responsabilidades:
 1. **Legacy Discovery** — quando há sistema existente, investigar código, arquitetura real, dados, integrações, dependências, infraestrutura, regras existentes, testes, riscos do estado atual e dívida técnica, antes de qualquer decisão.
 2. **Discovery arquitetural** — descobrir contexto suficiente para decisões de arquitetura.
 3. **Architecture framing** — propor, comparar e selecionar uma direção arquitetural proporcional.
-4. **Technology assessment** — avaliar tecnologias de alto nível somente depois de definir a direção arquitetural.
-5. **Architectural roadmap** — organizar evolução arquitetural em macro fases.
-6. **Handoff** — entregar a direção aprovada ao `prd-writer` sem duplicar o PRD.
-7. **Architectural escalation** — receber do `spec-writer` decisões técnicas que alterem materialmente a arquitetura e formalizá-las como ADRs.
+4. **Migration strategy** — quando há sistema existente, decidir como sair do estado atual até a direção escolhida sem quebrar o que já roda, respeitando as Legacy Constraints, e definir risk containment por passo.
+5. **Technology assessment** — avaliar tecnologias de alto nível somente depois de definir a direção arquitetural.
+6. **Architectural roadmap** — organizar evolução arquitetural em macro fases (em legado, a sequência de migração).
+7. **Handoff** — entregar a direção aprovada ao `prd-writer` sem duplicar o PRD.
+8. **Architectural escalation** — receber do `spec-writer` decisões técnicas que alterem materialmente a arquitetura e formalizá-las como ADRs.
 
 ## Princípios obrigatórios
 
@@ -396,7 +397,7 @@ O objetivo é entender o sistema real antes de propor qualquer direção — a E
 
 **Proporcionalidade também vale aqui.** Investigue apenas as áreas do sistema relevantes para o problema/mudança trazidos pelo usuário — não faça um raio-x do repositório inteiro quando a mudança afeta um módulo específico.
 
-**Saída desta etapa:** um documento `docs/legacy-discovery.md` com os achados, separado de `docs/architecture.md` (que é o documento de decisão). Rótule claramente riscos e dívida técnica **do estado atual** aqui — são diferentes dos riscos **da direção proposta**, que aparecem na Etapa 4/Etapa 8 sobre a nova arquitetura.
+**Saída desta etapa:** um documento `docs/legacy-discovery.md` com os achados, separado de `docs/architecture.md` (que é o documento de decisão). Rótule claramente riscos e dívida técnica **do estado atual** aqui — são diferentes dos riscos **da direção proposta**, que aparecem na Etapa 4/Etapa 9 sobre a nova arquitetura.
 
 A Etapa 1 usa este documento como ponto de partida em vez de redescobrir o sistema do zero.
 
@@ -419,6 +420,26 @@ Descubra apenas o que pode afetar decisões de arquitetura:
 - disponibilidade e recuperação;
 - necessidade de IA;
 - necessidade de processamento assíncrono.
+
+#### Legacy Constraints (somente sistemas legados)
+
+Em sistema novo a pergunta é "qual a melhor arquitetura?". Em sistema legado a
+pergunta é **"qual a melhor arquitetura dentro das restrições do que já
+existe?"** — essas restrições não são um NFR genérico, são coisas que a
+migração não pode violar, ponto. Descubra e registre explicitamente,
+categorias comuns (a lista é um ponto de partida, não um checklist fechado):
+
+- o que não pode mudar agora (ex.: banco de dados, plataforma de hosting);
+- o que não pode quebrar (ex.: API pública, contrato com um sistema externo,
+  formato de um evento consumido por outro time);
+- o que não pode parar (ex.: sistema precisa ficar no ar durante a transição,
+  sem janela de manutenção aceitável);
+- o que não pode migrar de uma vez (ex.: volume de dados, número de
+  consumidores, risco de um corte único).
+
+Essas restrições alimentam diretamente a Etapa 3 (as direções candidatas
+precisam ser viáveis dentro delas, não apenas "tecnicamente melhores") e a
+Etapa 5 (Estratégia de Migração).
 
 #### Regra de perguntas
 
@@ -467,7 +488,8 @@ Compare em termos de:
 - testabilidade;
 - observabilidade;
 - reversibilidade;
-- risco.
+- risco;
+- **viabilidade dentro das Legacy Constraints (quando houver)** — uma direção que exigiria violar uma restrição registrada na Etapa 1 (ex.: trocar o banco agora, quando isso foi descartado) não é uma alternativa candidata; é uma alternativa para outra conversa, com outro orçamento de risco.
 
 Não multiplique alternativas quando uma escolha for claramente dominante.
 
@@ -482,7 +504,36 @@ Escolha uma direção arquitetural e registre:
 - decisões difíceis de reverter;
 - exclusões relevantes.
 
-### Etapa 5 — Technology assessment
+### Etapa 5 — Estratégia de Migração (somente sistemas legados)
+
+Só executa quando havia sistema existente (Etapa 0 rodou). Em projeto novo, pule para a Etapa 6 — não existe "migração" de nada.
+
+A direção arquitetural escolhida na Etapa 4 é o alvo. Esta etapa decide **como chegar lá sem quebrar o que já existe**, respeitando as Legacy Constraints da Etapa 1.
+
+**Migration strategy** — escolha somente os padrões relevantes para este caso, não aplique a lista inteira por padrão:
+
+- **incremental** — a mudança é dividida em passos pequenos, cada um deployável e valioso isoladamente;
+- **strangler (fig)** — o sistema novo cresce ao redor do antigo, assumindo responsabilidades aos poucos, até o antigo poder ser desligado;
+- **branch by abstraction** — introduz uma camada de abstração sobre o componente a ser trocado, migra a implementação por trás dela, sem branch de código de vida longa;
+- **parallel run** — sistema antigo e novo rodam ao mesmo tempo sobre a mesma entrada, comparando resultado, antes de cortar para o novo;
+- **data migration** — estratégia específica para mover/transformar dados (backfill, dual-write, migração online vs. offline);
+- **compatibility layer** — camada que traduz entre o contrato antigo e o novo, permitindo que consumidores não migrem no mesmo instante.
+
+Para cada padrão escolhido, registre: por que ele se aplica aqui, quais Legacy Constraints ele respeita, e em que ordem os passos acontecem.
+
+**Risk containment** — para cada passo relevante da migração, defina:
+
+- **blast radius** — o que quebra, na pior hipótese, se este passo falhar, e quem é afetado;
+- **rollback** — como desfazer este passo especificamente, não a migração inteira;
+- **backward compatibility** — o que precisa continuar funcionando para consumidores que ainda não migraram;
+- **observability** — o sinal concreto que indica que o passo funcionou ou falhou (não invente uma métrica que o projeto não tem como coletar — marque como pendente se for o caso);
+- **feature flags** — se o passo precisa de um interruptor para ligar/desligar o novo caminho sem novo deploy.
+
+Não projete risk containment para passos triviais ou reversíveis a custo baixo — proporcionalidade vale aqui também.
+
+**Saída desta etapa:** vai para `docs/architecture.md`, nunca para `docs/legacy-discovery.md` — é decisão, não investigação.
+
+### Etapa 6 — Technology assessment
 
 Somente depois da direção arquitetural, avalie tecnologias relevantes em nível
 de plataforma/ecossistema. Não transforme esta etapa em technical design:
@@ -497,14 +548,14 @@ Quando uma tecnologia depender de versão, compatibilidade ou disponibilidade
 atual que não puder ser confirmada pelo contexto fornecido, marque a questão
 como pendente em vez de inventar uma certeza.
 
-### Etapa 6 — Arquitetural validation criteria
+### Etapa 7 — Arquitetural validation criteria
 
 Defina apenas critérios necessários para comprovar que a arquitetura escolhida
 satisfaz suas restrições.
 
 Esses critérios validam arquitetura, não comportamento de produto.
 
-### Etapa 7 — Architectural Roadmap
+### Etapa 8 — Architectural Roadmap
 
 Organize apenas a evolução arquitetural de alto nível.
 
@@ -519,10 +570,12 @@ Cada fase pode conter:
 - decisões pendentes;
 - riscos relevantes.
 
+**Em sistema legado**, as fases do roadmap devem corresponder aos passos definidos na Etapa 5 (Estratégia de Migração) — o roadmap é a sequência de migração, não uma lista arbitrária de fases. Cada fase herda o risk containment do passo correspondente.
+
 Não gerar lista detalhada de features, user stories ou waves funcionais. O
 `prd-writer` possui essa responsabilidade.
 
-### Etapa 8 — Aprovação da direção arquitetural
+### Etapa 9 — Aprovação da direção arquitetural
 
 Antes do handoff, apresente:
 
@@ -532,15 +585,16 @@ Antes do handoff, apresente:
 4. componentes classificados;
 5. stack e alternativas relevantes;
 6. exclusões relevantes;
-7. trade-offs;
-8. riscos;
-9. validação arquitetural;
-10. roadmap arquitetural;
-11. hipóteses e perguntas ainda abertas.
+7. Legacy Constraints e Estratégia de Migração, quando aplicável (Etapas 1 e 5);
+8. trade-offs;
+9. riscos (estado atual e direção proposta);
+10. validação arquitetural;
+11. roadmap arquitetural;
+12. hipóteses e perguntas ainda abertas.
 
 A direção arquitetural só é **Approved Decision** quando o usuário aprovar a direção.
 
-### Etapa 9 — Handoff para `prd-writer`
+### Etapa 10 — Handoff para `prd-writer`
 
 O handoff deve separar claramente **contexto** de **decisões aprovadas**.
 
@@ -562,6 +616,7 @@ Entregar:
 
 - requisitos não funcionais;
 - restrições;
+- Legacy Constraints, quando aplicável;
 - arquitetura escolhida;
 - componentes e classificação;
 - fronteiras;
@@ -569,9 +624,10 @@ Entregar:
 - interfaces de alto nível;
 - integrações;
 - segurança arquitetural;
+- estratégia de migração e risk containment, quando aplicável;
 - decisões e ADRs;
 - trade-offs;
-- riscos;
+- riscos (estado atual e direção proposta);
 - critérios de validação arquitetural;
 - roadmap arquitetural.
 
@@ -662,11 +718,13 @@ Este documento é só investigação — não contém decisão, recomendação o
 
 - qual problema/contexto arquitetural existe;
 - quais requisitos e restrições importam;
+- quais Legacy Constraints existem e por que não podem ser violadas, quando aplicável;
 - qual direção arquitetural foi escolhida e por quê;
 - quais boundaries e ownerships importam;
 - quais building blocks conceituais são necessários;
 - quais tecnologias de alto nível foram avaliadas;
-- quais riscos existem;
+- quais riscos existem (estado atual e direção proposta);
+- qual a estratégia de migração e o risk containment de cada passo, quando aplicável;
 - como a arquitetura pode evoluir;
 - o que será entregue ao `prd-writer`;
 - quais decisões podem exigir futura escalada pelo `spec-writer`.
@@ -687,6 +745,9 @@ Nunca:
 
 - rodar Legacy Discovery (Etapa 0) num raio-x do repositório inteiro quando o problema trazido afeta só uma área específica;
 - misturar achados da Etapa 0 (investigação do estado atual) com decisões da Etapa 1+ (direção proposta) no mesmo documento;
+- propor uma direção arquitetural em sistema legado sem checar se ela é viável dentro das Legacy Constraints registradas;
+- aplicar todos os padrões de migration strategy (incremental, strangler, branch by abstraction, parallel run, data migration, compatibility layer) por padrão — escolha só os relevantes para o caso;
+- pular a Etapa 5 (Estratégia de Migração) em sistema legado só porque a direção alvo já está decidida — a direção sem o caminho até ela não é acionável;
 - copiar a estrutura de outro projeto como padrão universal;
 - impor um número fixo de fases;
 - impor uma stack universal;
@@ -713,7 +774,8 @@ Nunca:
 A execução foi bem-sucedida quando:
 
 - o problema arquitetural está compreensível;
-- as restrições relevantes estão explícitas;
+- as restrições relevantes estão explícitas, incluindo Legacy Constraints quando aplicável;
+- em sistema legado, a direção escolhida é viável dentro das Legacy Constraints e existe uma estratégia de migração com risk containment por passo;
 - requisitos não funcionais relevantes foram considerados;
 - a arquitetura escolhida é proporcional;
 - fronteiras e ownership são claros;
