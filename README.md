@@ -1,6 +1,6 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Claude%20Code-Skills%20Backup-black?style=flat-square&logo=anthropic" alt="Claude Code">
-  <img src="https://img.shields.io/badge/skills-6%20globais-blue?style=flat-square" alt="6 skills">
+  <img src="https://img.shields.io/badge/skills-7%20globais-blue?style=flat-square" alt="7 skills">
   <img src="https://img.shields.io/badge/status-ativo-success?style=flat-square" alt="Status">
   <img src="https://img.shields.io/badge/license-private-red?style=flat-square" alt="Private">
 </p>
@@ -15,7 +15,7 @@
 
 ## 📌 O que é
 
-Um repositório que guarda as 6 skills globais do seu **Claude Code**, prontas para serem restauradas a qualquer momento. Se você formatar a máquina ou mudar pra outra, é só clonar este repo e estar de volta ao trabalho em segundos.
+Um repositório que guarda as 7 skills globais do seu **Claude Code**, prontas para serem restauradas a qualquer momento. Se você formatar a máquina ou mudar pra outra, é só clonar este repo e estar de volta ao trabalho em segundos.
 
 ---
 
@@ -23,6 +23,7 @@ Um repositório que guarda as 6 skills globais do seu **Claude Code**, prontas p
 
 | Skill | Tipo | O que faz |
 |---|---|---|
+| 🏗️ **project-architect** | Arquitetura | Architecture framing inicial: constraints, NFRs, direção arquitetural, ADRs, handoff pro prd-writer |
 | 🎯 **prd-writer** | Criação | Gera PRDs completos (Product Requirements Documents) iterativamente |
 | 📋 **spec-writer** | Criação | Gera specs técnicas e planos de implementação baseado em PRD |
 | 🚀 **implement-feature** | Automação | Implementa features automaticamente, commit por fase, valida aceite |
@@ -62,6 +63,10 @@ git push
 
 ```
 claude-skills-backup/
+├── project-architect/
+│   ├── SKILL.md
+│   ├── README.md
+│   └── templates/            ← architecture.md, adr.md, checklist.md
 ├── prd-writer/
 │   └── SKILL.md
 ├── spec-writer/
@@ -91,16 +96,23 @@ claude-skills-backup/
 ## 🎯 Fluxo recomendado
 
 ```
+Direção Arquitetural (project-architect)
+    ↓
 PRD (prd-writer)
     ↓
-Spec Técnica (spec-writer)
-    ↓
-Implementação (implement-feature)
-    ↓
-Code Review (the-judge)
-    ↓
-Auditoria do Harness (harness-eval)
+Spec Técnica (spec-writer)  ──── escalada arquitetural ────┐
+    ↓                                                       │
+Implementação (implement-feature)                           │
+    ↓                                                        ↓
+Code Review (the-judge)                          Project Architect (ADR)
+    ↓                                                        │
+Auditoria do Harness (harness-eval)                          └──► volta pro spec-writer
 ```
+
+Se durante a spec o `spec-writer` encontrar uma decisão que mude materialmente a
+arquitetura aprovada, ele escala para o `project-architect` (que registra um ADR)
+em vez de decidir sozinho. Ver a seção "Protocolo de escalonamento" em
+`project-architect/SKILL.md`.
 
 **Ou use cada skill independentemente conforme a necessidade.**
 
@@ -114,6 +126,7 @@ Auditoria do Harness (harness-eval)
 
 **Manualmente** — peça ao agente:
 ```
+/project-architect
 /prd-writer
 /spec-writer
 /implement-feature
@@ -125,6 +138,7 @@ Auditoria do Harness (harness-eval)
 ### Gatilhos de acionamento
 
 Cada skill se ativa automaticamente quando você menciona certas palavras-chave:
+- **project-architect**: "arquitetura inicial", "architecture framing", "qual arquitetura usar"
 - **prd-writer**: "gera um PRD", "create PRD", "product requirements"
 - **spec-writer**: "gera uma spec", "technical specification"
 - **implement-feature**: "implementa essa feature", "build this"
@@ -175,6 +189,7 @@ git push
 | Data | O que mudou |
 |---|---|
 | 2024-09-12 | 📌 Commit inicial — 6 skills globais |
+| 2026-09-13 | ➕ Adiciona **project-architect** (v1.1) + protocolo de escalonamento arquitetural entre `project-architect`, `prd-writer` e `spec-writer` |
 
 ---
 

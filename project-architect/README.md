@@ -1,0 +1,105 @@
+# Project Architect v1.1
+
+Skill de arquitetura inicial para novos projetos.
+
+## Papel
+
+O Project Architect faz **architecture framing** e responde:
+
+> **Qual direção arquitetural e quais restrições devem orientar o sistema antes do design técnico detalhado?**
+
+Ele não fecha o design técnico antes do `spec-writer` e não substitui a
+descoberta profunda de produto feita pelo `prd-writer`.
+
+## Pipeline
+
+```text
+                    USER
+                     │
+                     ▼
+             PROJECT ARCHITECT
+                     │
+        Direção arquitetural aprovada
+                     │
+                     ▼
+                PRD-WRITER
+                     │
+             Produto definido
+                     │
+                     ▼
+                SPEC-WRITER
+                     │
+            Design técnico
+                     │
+                     ▼
+            IMPLEMENT-FEATURE
+                     │
+                    Código
+                     │
+                     ▼
+                THE-JUDGE
+                     │
+                   Review
+                     │
+                     ▼
+                   MERGE
+
+HARNESS-EVAL ─────► audita a cadeia de skills
+```
+
+## Fronteiras
+
+| Skill | Pergunta principal |
+|---|---|
+| Project Architect | Qual direção arquitetural deve orientar o sistema? |
+| prd-writer | O que exatamente o produto precisa fazer? |
+| spec-writer | Como os requisitos serão desenhados tecnicamente para implementação? |
+| implement-feature | Como transformar a spec em código? |
+| the-judge | A implementação atende ao combinado? |
+| harness-eval | As skills/regras/AGENTS.md estão funcionando? |
+
+## Responsabilidades do Architect
+
+- discovery arquitetural;
+- arquitetura e fronteiras;
+- requisitos não funcionais relevantes;
+- segurança arquitetural;
+- ownership de dados e integrações;
+- avaliação de tecnologias;
+- trade-offs, riscos e reversibilidade;
+- critérios de validação arquitetural;
+- ADRs relevantes;
+- roadmap arquitetural;
+- handoff para `prd-writer`.
+
+## Fora do escopo
+
+- PRD completo;
+- user stories;
+- detalhamento de funcionalidades;
+- acceptance criteria funcionais;
+- dependency graph de features;
+- execution waves de features;
+- spec técnica detalhada;
+- implementação;
+- code review;
+- auditoria de skills.
+
+## Regra central
+
+> **Cada decisão deve ser resolvida pela skill responsável pelo tipo de decisão.**
+
+A arquitetura é proporcional ao projeto. A skill não impõe RAG, agentes, MCP,
+microservices, Kubernetes, Redis, filas ou qualquer outra tecnologia por padrão.
+
+## Escalada arquitetural
+
+Durante a spec, se surgir uma decisão técnica que altere materialmente a direção
+arquitetural, o `spec-writer` deve escalar em vez de sobrescrever a arquitetura:
+
+```text
+spec-writer → project-architect → ADR / decisão → spec-writer
+```
+
+O Architect decide **framing e constraints**; o Spec Writer decide **technical
+design**.

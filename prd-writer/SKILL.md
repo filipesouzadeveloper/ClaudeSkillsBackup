@@ -33,8 +33,9 @@ From the invoking command, you receive:
 
 Analyze the current project directory for existing code, documentation, and architecture:
 - Look for: existing PRDs in common locations (docs/, .codekit/, etc.)
+- Look for an architectural handoff from the `project-architect` skill (typically `docs/architecture.md` and `docs/adr/`). If found, load it as approved context before the interview: non-functional requirements, constraints, chosen architecture, boundaries/ownership, integrations, risks. Treat these as **Approved Decisions**, not open questions — do not re-ask them in Phase 2. Frame Phase 2 questions about product scope, features, and UX within these constraints instead of ignoring them.
 - Extract: technologies in use, naming conventions, existing personas, business rules, integration points
-- Summarize findings: "Project context: [new project / existing project with X, Y, Z]"
+- Summarize findings: "Project context: [new project / existing project with X, Y, Z]" — when an architecture handoff was found, include it: "Architectural context loaded from docs/architecture.md: [1-2 sentence summary]"
 - If project is empty/new, note: "Project context: new project - no existing context"
 
 

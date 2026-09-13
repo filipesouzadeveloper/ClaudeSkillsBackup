@@ -129,6 +129,34 @@ Focus the interview on decisions the PRD and codebase **do not** already answer:
 
 **Empty codebase bootstrap:** If Step 1.4 flagged empty codebase, ask transversal stack questions inline during this step (framework, ORM, auth, API style, validation, testing, error handling, folder structure). Once the first feature is implemented, the codebase becomes the reference for subsequent features.
 
+### Step 2.5: Architectural Escalation Check
+
+Before finalizing any technical decision from the interview, an Auto-Accept default, or an inference from the PRD, check whether it would **materially change the project's architecture** rather than being a detail local to this feature.
+
+**Escalate when a decision could change:**
+- estilo arquitetural (ex: monolito → microservices, síncrono → assíncrono em nível estrutural);
+- boundaries entre sistemas/domínios;
+- ownership de dados;
+- modelo de identidade ou trust boundary;
+- estratégia de persistência com impacto estrutural (ex: trocar de banco, introduzir sharding);
+- um requisito não funcional que exija outra topologia (ex: latência que força um cache distribuído não previsto);
+- introdução/remoção de uma plataforma ou serviço estrutural (ex: fila, gateway, orquestrador);
+- um contrato externo cuja estabilidade passe a condicionar a arquitetura.
+
+**Do not escalate** purely implementational choices: naming, local file organization, choice between two equivalent libraries, endpoint details that don't alter the architecture — resolve these normally within the spec.
+
+**If a decision meets the escalation criteria (single-feature mode):** stop before applying it and tell the user:
+
+```
+This decision — <describe the decision and why it changes the architecture> —
+would materially change the approved architecture. Recommend running
+`project-architect` to register an ADR before continuing this part of the spec.
+```
+
+Do not silently resolve it. Wait for the user to either run `project-architect` and bring back the decision, or explicitly accept the deviation before proceeding.
+
+**Batch Mode:** the Auto-Accept Policy never applies to a decision meeting the escalation criteria above. A sub-agent that encounters one must stop work on that feature and report it in the batch result as "architectural escalation needed: <reason>" instead of applying a default. It does not block other sub-agents in the batch.
+
 ### Step 3: Summary and Assumptions
 
 After receiving answers:
@@ -330,6 +358,7 @@ Each sub-agent skips the interactive interview (Step 2) and applies these defaul
 | Partial PRD specifications (Step 2 — capability mentioned but a technical detail omitted, e.g., "chunked upload" without chunk size) | Apply an industry-standard default for the missing detail; document it as an explicit assumption in the spec. Do NOT block. |
 | Description too vague (feature definition leaves many decisions open) | Apply best-practice defaults for each open decision and document them as explicit assumptions in the spec; never silently infer |
 | No codebase patterns found (codebase non-empty but Pattern Discovery returned nothing) | Fall back to industry best practices for the detected stack; document as an explicit assumption |
+| Decision meets the Architectural Escalation criteria (Step 2.5) | Never auto-accept — stop work on that feature and report "architectural escalation needed" in the batch result |
 
 All other spec-writer rules (PRD-driven content, codebase pattern adherence, SPEC/PLAN validation, kebab-case naming, file structure) apply unchanged.
 
@@ -351,6 +380,7 @@ All other spec-writer rules (PRD-driven content, codebase pattern adherence, SPE
 - Preserve the iterative interview style: one question at a time, walk down the decision tree, provide a recommended answer
 
 **Never:**
+- Silently resolve a decision that meets the Architectural Escalation criteria (Step 2.5) — always stop and point the user to `project-architect` instead
 - Put actual code in spec (describe structure only)
 - Put architecture decisions in plan
 - Include time estimates
@@ -421,3 +451,5 @@ All other spec-writer rules (PRD-driven content, codebase pattern adherence, SPE
 **PRD without "Execution Waves" subsection in batch mode:** Wave references (`wave N`) require this subsection to expand into features. Reject with: "Wave references require a 'Execution Waves' subsection in Section 8 of the PRD. This PRD does not have one. Use feature IDs directly or update the PRD." Do not attempt to synthesize waves.
 
 **User declines the consolidated plan (responds "no" at B.4):** Abort cleanly. No sub-agents dispatched, no files created, no partial state left behind. User re-invokes the skill with adjusted input.
+
+**Decision meets the Architectural Escalation criteria (Step 2.5):** Stop before applying the decision. In single-feature mode, tell the user to run `project-architect` to register an ADR before continuing. In Batch Mode, the affected sub-agent reports "architectural escalation needed" for its feature instead of applying an Auto-Accept default; other sub-agents in the batch are unaffected.
