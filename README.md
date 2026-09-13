@@ -198,6 +198,7 @@ git push
 - [Claude Code Docs](https://claude.com/claude-code)
 - [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills)
 - [harness-toolkit](https://github.com/tech-leads-club/harness-toolkit)
+- [devfullcycle/videomax-mba-sdd-no-review — .claude/skills](https://github.com/devfullcycle/videomax-mba-sdd-no-review/tree/main/.claude/skills)
 
 ---
 
