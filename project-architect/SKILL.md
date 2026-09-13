@@ -50,7 +50,7 @@ O Architect não é exclusivo de projetos greenfield. Use este critério para de
 
 Rodar o Architect para toda feature pequena de um sistema maduro viola o princípio de **arquitetura proporcional** (abaixo) — o custo do processo passaria a exceder o valor da decisão.
 
-Quando invocado sobre um sistema legado, a Etapa 1 (Discovery arquitetural) já inclui analisar código e infraestrutura existentes antes de propor qualquer direção — não repita decisões já implícitas no que já está em produção sem motivo.
+Quando invocado sobre um sistema legado, a **Etapa 0 (Legacy Discovery)** roda primeiro — investiga código, arquitetura real, dados, integrações, dependências, infraestrutura, regras existentes, testes, riscos do estado atual e dívida técnica — antes da Etapa 1 propor qualquer direção. Não repita decisões já implícitas no que já está em produção sem motivo.
 
 ## Fronteira de responsabilidade
 
@@ -152,14 +152,15 @@ perguntar ou registrar a informação como hipótese antes de decidir.
 
 ## Responsabilidades
 
-A skill possui cinco responsabilidades:
+A skill possui as seguintes responsabilidades:
 
-1. **Discovery arquitetural** — descobrir contexto suficiente para decisões de arquitetura.
-2. **Architecture framing** — propor, comparar e selecionar uma direção arquitetural proporcional.
-3. **Technology assessment** — avaliar tecnologias de alto nível somente depois de definir a direção arquitetural.
-4. **Architectural roadmap** — organizar evolução arquitetural em macro fases.
-5. **Handoff** — entregar a direção aprovada ao `prd-writer` sem duplicar o PRD.
-6. **Architectural escalation** — receber do `spec-writer` decisões técnicas que alterem materialmente a arquitetura e formalizá-las como ADRs.
+1. **Legacy Discovery** — quando há sistema existente, investigar código, arquitetura real, dados, integrações, dependências, infraestrutura, regras existentes, testes, riscos do estado atual e dívida técnica, antes de qualquer decisão.
+2. **Discovery arquitetural** — descobrir contexto suficiente para decisões de arquitetura.
+3. **Architecture framing** — propor, comparar e selecionar uma direção arquitetural proporcional.
+4. **Technology assessment** — avaliar tecnologias de alto nível somente depois de definir a direção arquitetural.
+5. **Architectural roadmap** — organizar evolução arquitetural em macro fases.
+6. **Handoff** — entregar a direção aprovada ao `prd-writer` sem duplicar o PRD.
+7. **Architectural escalation** — receber do `spec-writer` decisões técnicas que alterem materialmente a arquitetura e formalizá-las como ADRs.
 
 ## Princípios obrigatórios
 
@@ -376,9 +377,32 @@ Condição para reconsiderar
 
 ## Fluxo de trabalho
 
+### Etapa 0 — Legacy Discovery (somente quando há código/infraestrutura existente)
+
+Esta etapa só roda quando o Architect é invocado sobre um sistema legado (ver "Uso em sistemas novos vs. sistemas legados", acima). Em um projeto novo, pule direto para a Etapa 1.
+
+O objetivo é entender o sistema real antes de propor qualquer direção — a Etapa 1 é sobre decisão arquitetural; esta etapa é só investigação, sem julgar ou decidir nada ainda. Investigue:
+
+- **código** — estrutura real de módulos/serviços, como se organiza na prática (não como a documentação diz que se organiza, se houver divergência);
+- **arquitetura real** — a arquitetura observada no código e na infraestrutura, contrastada com qualquer documentação existente; registre divergências explicitamente;
+- **banco / dados** — schema real, modelagem, particionamento, ownership de dados observável;
+- **integrações** — sistemas externos de fato conectados, incluindo integrações não documentadas (scripts, cron jobs, webhooks);
+- **dependências** — bibliotecas e serviços de que o sistema depende, incluindo versões desatualizadas ou descontinuadas relevantes para a decisão em jogo;
+- **infraestrutura** — como o sistema roda hoje (hosting, deploy, CI/CD, ambientes);
+- **regras existentes** — regras de negócio implícitas no código que afetam a decisão arquitetural (não é para catalogar todas as regras de produto — isso é escopo do `prd-writer`; só as que restringem a arquitetura);
+- **testes** — cobertura e qualidade dos testes nas áreas que a mudança vai tocar, como sinal de risco de regressão;
+- **riscos do estado atual** — riscos que já existem no sistema hoje, independente de qualquer mudança proposta;
+- **dívida técnica** — dívida técnica relevante para a decisão em jogo, não um inventário geral do repositório.
+
+**Proporcionalidade também vale aqui.** Investigue apenas as áreas do sistema relevantes para o problema/mudança trazidos pelo usuário — não faça um raio-x do repositório inteiro quando a mudança afeta um módulo específico.
+
+**Saída desta etapa:** um documento `docs/legacy-discovery.md` com os achados, separado de `docs/architecture.md` (que é o documento de decisão). Rótule claramente riscos e dívida técnica **do estado atual** aqui — são diferentes dos riscos **da direção proposta**, que aparecem na Etapa 4/Etapa 8 sobre a nova arquitetura.
+
+A Etapa 1 usa este documento como ponto de partida em vez de redescobrir o sistema do zero.
+
 ### Etapa 1 — Discovery arquitetural
 
-Analise o projeto existente quando houver código ou documentação.
+Quando a Etapa 0 rodou, comece a partir de `docs/legacy-discovery.md` em vez de reanalisar o projeto do zero. Quando não houver Etapa 0 (projeto novo), analise o projeto existente quando houver código ou documentação.
 
 Descubra apenas o que pode afetar decisões de arquitetura:
 
@@ -611,6 +635,7 @@ O Architect pode produzir ou atualizar:
 
 ```text
 docs/
+├── legacy-discovery.md   (somente quando a Etapa 0 rodou)
 ├── architecture.md
 └── adr/
 ```
@@ -620,6 +645,18 @@ construído a partir das decisões e requisitos reais do projeto. Nunca copie o
 checklist de outro projeto.
 
 ### Contrato dos artefatos
+
+`docs/legacy-discovery.md` (só existe quando a Etapa 0 rodou) deve responder:
+
+- o que foi investigado e por quê (escopo da investigação, proporcional ao problema trazido);
+- como o sistema realmente funciona hoje (código, arquitetura real, dados, integrações, dependências, infraestrutura);
+- onde a arquitetura real diverge de qualquer documentação existente;
+- regras de negócio existentes relevantes para a decisão arquitetural;
+- cobertura/qualidade de testes nas áreas afetadas;
+- riscos do estado atual (não riscos da direção proposta — esses ficam em `architecture.md`);
+- dívida técnica relevante para a decisão em jogo.
+
+Este documento é só investigação — não contém decisão, recomendação ou direção arquitetural. Isso é escopo de `architecture.md`.
 
 `docs/architecture.md` deve responder:
 
@@ -648,6 +685,8 @@ A spec técnica detalhada é responsabilidade do `spec-writer`.
 
 Nunca:
 
+- rodar Legacy Discovery (Etapa 0) num raio-x do repositório inteiro quando o problema trazido afeta só uma área específica;
+- misturar achados da Etapa 0 (investigação do estado atual) com decisões da Etapa 1+ (direção proposta) no mesmo documento;
 - copiar a estrutura de outro projeto como padrão universal;
 - impor um número fixo de fases;
 - impor uma stack universal;

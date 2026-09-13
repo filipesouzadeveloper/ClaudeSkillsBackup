@@ -20,6 +20,13 @@ subsistema, migração, quebra de monólito). Pule direto para
 estável — o `spec-writer` escala de volta pra cá se a decisão mudar a
 arquitetura materialmente.
 
+Em sistema legado, a skill roda uma **Etapa 0 — Legacy Discovery** antes de
+propor qualquer direção: investiga código, arquitetura real, dados,
+integrações, dependências, infraestrutura, regras existentes, testes, riscos
+do estado atual e dívida técnica, e salva em `docs/legacy-discovery.md`. Só
+depois disso a Etapa 1 (Discovery arquitetural) parte para a decisão. Em
+projeto novo, essa etapa é pulada.
+
 ## Pipeline
 
 ```text
@@ -69,6 +76,7 @@ HARNESS-EVAL ─────► audita a cadeia de skills
 
 ## Responsabilidades do Architect
 
+- Legacy Discovery (só em sistema existente);
 - discovery arquitetural;
 - arquitetura e fronteiras;
 - requisitos não funcionais relevantes;
